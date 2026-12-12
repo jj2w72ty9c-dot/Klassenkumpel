@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Klassenkumpel</title>
@@ -12,7 +10,7 @@ html,body{margin:0;height:100%;overflow:hidden}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#efede8;-webkit-user-select:none;user-select:none}
 input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit}
-#bgl{position:fixed;inset:0;background-position:center;background-repeat:no-repeat;background-size:cover}
+#bgl{position:fixed;left:0;top:0;background-position:center;background-repeat:no-repeat;background-size:cover}
 #stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
 #stage.locked .it{cursor:default}
 
@@ -374,7 +372,7 @@ textarea.t{height:210px;padding:10px 12px;resize:vertical;line-height:1.4}
 'use strict';
 const ORIG='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const W=1600,H=900;
+const W=1600;let H=900;
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -553,7 +551,7 @@ const BGP=(()=>{
 /* ---------- Zustand ---------- */
 function defState(){return {v:1,docId:null,title:'Klassenkumpel',changedAt:0,
  bg:{type:'color',color:'#efede8',image:null,fit:'cover',preset:null,custom:null},customBgs:[],
- settings:{sound:true,secStep:10,autoHide:false,locked:false,anim:true,randomBg:false,soundId:'ding'},
+ settings:{sound:true,secStep:10,autoHide:false,locked:false,anim:true,randomBg:false,soundId:'ding',exportBar:false},
  classes:[],activeClass:null,slides:[{id:uid(),items:[]}],cur:0};}
 let S;
 try{S=JSON.parse($('#cs-data').textContent);}catch(e){S=null;}
@@ -580,6 +578,14 @@ function randomBg(t){t=t||S.bg;const l=allBgs().filter(b=>!(t.type===b.type&&t[b
 function BG(){if(!S.bgPerSlide)return S.bg;const sl=S.slides[S.cur];if(!sl.bg)sl.bg=clone(S.bg);return sl.bg;}
 const cusById=id=>S.customBgs.find(c=>c.id===id);
 if(freshFile||S.settings.randomBg)randomBg();
+const FORMATS={'16:9':16/9,'16:10':16/10,'4:3':4/3};
+const fmtH=f=>Math.round(1600/(FORMATS[f]||16/9));
+function screenFormat(){const a=screen.width||16,b=screen.height||9,r=Math.max(a,b)/Math.min(a,b);let best='16:9',d=9;for(const [k,v] of Object.entries(FORMATS)){const e=Math.abs(r-v);if(e<d){d=e;best=k;}}return best;}
+function shiftData(o,dy){if(!dy)return;const mv=it=>{it.y=Math.round(it.y+dy);};(o.slides||[]).forEach(sl=>(sl.items||[]).forEach(mv));(o.globals||[]).forEach(mv);(o.templates||[]).forEach(t=>(t.items||[]).forEach(mv));}
+/* ältere Dateien ohne festes Format: Inhalte mittig in das Format dieses Bildschirms übernehmen */
+function migrateFormat(o,target){if(o.format)return;o.format=target||screenFormat();shiftData(o,(fmtH(o.format)-900)/2);}
+if(freshFile)S.format=screenFormat();else migrateFormat(S);
+H=fmtH(S.format);
 
 const cs=()=>S.slides[S.cur];
 const findItem=id=>cs().items.find(i=>i.id===id)||S.globals.find(i=>i.id===id);
@@ -595,7 +601,7 @@ const timers=new Map();
 const snapOf=()=>JSON.stringify(Object.assign({},S,{cur:0,changedAt:0}));
 let hist=[],redoSt=[],lastSnap=snapOf();
 function commit(){const s=snapOf();if(s===lastSnap)return;hist.push(lastSnap);if(hist.length>40)hist.shift();redoSt=[];lastSnap=s;markDirty();}
-function restoreSnap(snap){const cur=S.cur;S=normalize(JSON.parse(snap));S.cur=clamp(cur,0,S.slides.length-1);lastSnap=snap;sel=null;editing=null;applyBg();renderSlide();markDirty();}
+function restoreSnap(snap){const cur=S.cur;S=normalize(JSON.parse(snap));S.cur=clamp(cur,0,S.slides.length-1);lastSnap=snap;sel=null;editing=null;fit();applyBg();renderSlide();markDirty();}
 function undo(){if(editing)stopEdit();if(!hist.length)return toast('Nichts rückgängig zu machen');redoSt.push(lastSnap);restoreSnap(hist.pop());buildTb();}
 function redo(){if(editing)stopEdit();if(!redoSt.length)return;hist.push(lastSnap);restoreSnap(redoSt.pop());buildTb();}
 const BK='kraumboard_'+S.docId;
@@ -605,7 +611,8 @@ function markDirty(){updUndo();dirty=true;S.changedAt=Date.now();$('#dirty').cla
 
 /* ---------- Skalierung ---------- */
 let K=1,OX=0,OY=0;
-function fit(){const vw=innerWidth,vh=innerHeight;K=Math.min(vw/W,vh/H);OX=(vw-W*K)/2;OY=(vh-H*K)/2;
+function fit(){H=fmtH(S.format);const vw=innerWidth,vh=innerHeight;K=Math.min(vw/W,vh/H);OX=(vw-W*K)/2;OY=(vh-H*K)/2;
+ stage.style.height=H+'px';const bl=$('#bgl');Object.assign(bl.style,{left:'0px',top:'0px',width:vw+'px',height:vh+'px'});const gv=$('#gv'),gh=$('#gh');if(gv)gv.style.height=H+'px';if(gh)gh.style.top=H/2+'px';
  stage.style.transform=`translate(${OX}px,${OY}px) scale(${K})`;document.documentElement.style.setProperty('--inv',1/K);placeTb();}
 addEventListener('resize',()=>{fit();closePops();placeBar();});
 
@@ -912,12 +919,12 @@ stage.addEventListener('pointerdown',e=>{
   if(!moved){moved=true;dragging=true;placeTb();}
   let nx=ox+dx,ny=oy+dy;const gv=$('#gv'),gh=$('#gh');gv.style.display=gh.style.display='none';
   if(!ev.altKey){const cx=nx+it.w/2,cy=ny+it.h/2,tol=8/K;if(Math.abs(cx-W/2)<tol){nx=W/2-it.w/2;gv.style.display='block';}if(Math.abs(cy-H/2)<tol){ny=H/2-it.h/2;gh.style.display='block';}
-   const et=18/K,vt=-OY/K,vb=(innerHeight-OY)/K,vl=-OX/K,vr=(innerWidth-OX)/K;
+   const et=18/K,vt=0,vb=H,vl=0,vr=W;
    if(ny<vt+et)ny=vt;else if(Math.abs(ny)<et)ny=0;
    if(ny+it.h>vb-et)ny=vb-it.h;else if(Math.abs(ny+it.h-H)<et)ny=H-it.h;
    if(nx<vl+et)nx=vl;else if(Math.abs(nx)<et)nx=0;
    if(nx+it.w>vr-et)nx=vr-it.w;else if(Math.abs(nx+it.w-W)<et)nx=W-it.w;}
-  {const vt=-OY/K,vb=(innerHeight-OY)/K,vl=-OX/K,vr=(innerWidth-OX)/K;it.x=Math.round(clamp(nx,Math.min(-it.w+40,vl),Math.max(W-40,vr-it.w)));it.y=Math.round(clamp(ny,Math.min(-it.h+40,vt),Math.max(H-40,vb-it.h)));}el.style.left=it.x+'px';el.style.top=it.y+'px';updateSel();};
+  {const vt=0,vb=H,vl=0,vr=W;it.x=Math.round(clamp(nx,Math.min(-it.w+40,vl),Math.max(W-40,vr-it.w)));it.y=Math.round(clamp(ny,Math.min(-it.h+40,vt),Math.max(H-40,vb-it.h)));}el.style.left=it.x+'px';el.style.top=it.y+'px';updateSel();};
  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);dragging=false;$('#gv').style.display=$('#gh').style.display='none';
   if(moved){commit();placeTb();}else clickItem(it,ctl,wasSel);};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);
@@ -1272,7 +1279,7 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('.pop')&&!e.target.close
 addEventListener('pointerdown',e=>{if(e.target.closest('#stage,#tb,.pop,#bar,#modal'))return;if(editing)stopEdit();if(sel)select(null);});
 
 /* ---------- Hintergrund ---------- */
-function applyBg(){const b=BG();document.body.style.background=b.color;const bl=$('#bgl');
+function applyBg(){const b=BG();document.body.style.background=b.color;const bl=$('#bgl');bl.style.backgroundColor=b.color;
  if(b.type==='custom'&&cusById(b.custom)){bl.style.backgroundImage=`url("${cusById(b.custom).src}")`;bl.style.backgroundSize=b.fit==='contain'?'contain':'cover';}
  else if(b.type==='preset'&&BGP.get(b.preset)){bl.style.backgroundImage=`url("${BGP.url(b.preset)}")`;bl.style.backgroundSize='cover';}else bl.style.backgroundImage='none';}
 
@@ -1333,10 +1340,12 @@ function renderTab(){const tc=$('#tabc');if(!tc)return;$$('.tabs [data-tab]').fo
    <div class="row2"><button class="btn pri" data-save>Speichern</button><button class="btn" data-saveas>Speichern unter …</button><button class="btn" data-open>Datei öffnen …</button></div>
    <div class="note">„Datei öffnen“ lädt eine früher gespeicherte Board-Datei in diese Version – entweder anstelle der aktuellen Folien oder hinten angehängt.</div>
    <div class="note">Gespeichert wird eine vollständige HTML-Datei mit allen Folien, Bildern und Klassen. Diese Datei öffnest du später einfach wieder im Browser und arbeitest weiter. Bilder stecken in der Datei, sie kann daher etwas größer werden.</div>
+   <h4>Folienformat</h4><div class="seg">${Object.keys(FORMATS).map(f=>`<button data-fmt="${f}" class="${S.format===f?'on':''}">${f}</button>`).join('')}</div>
+   <div class="note">Passend zu diesem Bildschirm: <b>${screenFormat()}</b>. Die Folien behalten immer dieses Seitenverhältnis und werden als Ganzes größer oder kleiner – im Vollbild füllen sie dann genau den Bildschirm. In kleineren Fenstern entsteht ggf. ein schmaler dunkler Rand.</div>
    <h4>Ansicht</h4><label class="chk"><input type="checkbox" data-set="autoHide"${st.autoHide?' checked':''}> Menüleiste automatisch ausblenden (erscheint wieder, wenn die Maus nach unten fährt)</label>
    <label class="chk"><input type="checkbox" data-set="locked"${st.locked?' checked':''}> Elemente fixieren (nicht verschiebbar, Bedienung bleibt möglich)</label>
    <h4>Tastenkürzel</h4><div class="note" style="line-height:1.7">Pfeiltasten / Bild ↑↓ (Presenter): Folie wechseln · Pos1/Ende: erste/letzte Folie<br>Entf: Element löschen · Strg/Cmd + D: duplizieren · Strg/Cmd + C/V: Element kopieren, auch auf andere Folien<br>Strg/Cmd + Z: rückgängig · Strg/Cmd + S: speichern · Bilder und Links lassen sich auch direkt einfügen (Strg/Cmd + V)</div>
-   <h4>Download der Folien</h4><div class="row2" style="margin-top:0"><button class="btn" data-expimg>Alle Folien als Bilder (PNG)</button><button class="btn" data-exppdf>Alle Folien als PDF (A4)</button></div>
+   <h4>Download der Folien</h4><label class="chk" style="margin-top:0"><input type="checkbox" data-set="exportBar"${st.exportBar?' checked':''}> Menüleiste mit herunterladen (erscheint auf jedem Bild bzw. jeder PDF-Seite)</label><div class="row2"><button class="btn" data-expimg>Alle Folien als Bilder (PNG)</button><button class="btn" data-exppdf>Alle Folien als PDF (A4)</button></div>
    <div class="note">Bilder: Für jede Folie ein eigenes Bild, gesammelt in einem Ordner. PDF: A4-Seiten mit jeweils zwei Folien untereinander. Bedienknöpfe wie Plus/Minus am Timer werden dabei ausgeblendet.</div>
    <h4>Neu beginnen</h4><button class="btn danger" data-reset>Alle Folien leeren …</button> <span class="note">Klassen und Hintergrund bleiben erhalten.</span>`;}
  tc.innerHTML=h;}
@@ -1365,6 +1374,7 @@ function onSetClick(e){const t=e.target,c=classById(clsSel);const q=s=>t.closest
  else if(q('[data-sndplay]'))playSound(q('[data-sndplay]').dataset.sndplay);
  else if(q('[data-snd]')){S.settings.soundId=q('[data-snd]').dataset.snd;playSound(S.settings.soundId);markDirty();renderTab();}
  else if(q('[data-expimg]'))exportImages();else if(q('[data-exppdf]'))exportPdf();
+ else if(q('[data-fmt]')){const f=q('[data-fmt]').dataset.fmt;if(f!==S.format){const oh=H;S.format=f;shiftData(S,(fmtH(f)-oh)/2);fit();renderSlide();commit();renderTab();toast('Folienformat '+f);}}
  else if(q('[data-open]'))$('#fopen').click();
  else if(q('[data-save]'))save(false);else if(q('[data-saveas]'))save(true);
  else if(q('[data-reset]')){if(confirmInline(q('[data-reset]'),'Wirklich alle Folien leeren? (Strg/Cmd + Z macht es rückgängig)')){S.slides=[{id:uid(),items:[]}];S.cur=0;timers.clear();sel=null;renderSlide();commit();toast('Alle Folien geleert');}}}
@@ -1425,11 +1435,11 @@ function drawFit(x,im,dx,dy,dw,dh,mode){const iw=im.naturalWidth||im.width,ih=im
  else{const s=Math.max(dw/iw,dh/ih),sw=dw/s,sh=dh/s;x.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);}}
 /* Exportiert genau den sichtbaren Bildschirmausschnitt (wie er gerade angezeigt wird) */
 async function slideToCanvas(i,outW){
- const vx=-OX/K,vy=-OY/K,vw=innerWidth/K,vh=innerHeight/K,sc=outW/vw;
+ const vx=0,vy=0,vw=W,vh=H,sc=outW/vw;
  const c=document.createElement('canvas');c.width=Math.round(vw*sc);c.height=Math.round(vh*sc);const x=c.getContext('2d');
  const keep=S.cur;S.cur=i;let g,items,host,els=[];
  try{g=clone(BG());items=S.slides[i].items.concat(globalsOn(S.slides[i])).sort((a,b)=>(a.z||0)-(b.z||0));
-  host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:1600px;height:900px;pointer-events:none';
+  host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;width:1600px;height:${H}px;pointer-events:none`;
   const root=document.createElement('div');root.className='xroot';root.style.background='none';
   for(const it of items){const el=buildItem(it);root.appendChild(el);els.push(el);}
   host.appendChild(root);document.body.appendChild(host);els.forEach(el=>afterFit(el));}
@@ -1440,12 +1450,19 @@ async function slideToCanvas(i,outW){
   else if(g.type==='preset'&&BGP.get(g.preset)){const im=await loadImg(BGP.url(g.preset));const s2=Math.max(c.width/1600,c.height/900),w=1600*s2,h=900*s2;x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);}
   let pend=[];
   const flush=async()=>{if(!pend.length)return;const inner=pend.map(el=>new XMLSerializer().serializeToString(el)).join('');pend=[];
-   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}"><foreignObject x="0" y="0" width="${vw}" height="${vh}"><div xmlns="http://www.w3.org/1999/xhtml" class="xroot" style="position:relative;width:${vw}px;height:${vh}px;background:none;overflow:hidden"><style>${escXml(exportCss())}</style><div style="position:absolute;left:${-vx}px;top:${-vy}px;width:1600px;height:900px">${inner}</div></div></foreignObject></svg>`;
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}"><foreignObject x="0" y="0" width="${vw}" height="${vh}"><div xmlns="http://www.w3.org/1999/xhtml" class="xroot" style="position:relative;width:${vw}px;height:${vh}px;background:none;overflow:hidden"><style>${escXml(exportCss())}</style><div style="position:absolute;left:${-vx}px;top:${-vy}px;width:1600px;height:${H}px">${inner}</div></div></foreignObject></svg>`;
    const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));await new Promise(r=>setTimeout(r,40));x.drawImage(im,0,0,c.width,c.height);};
   for(let k=0;k<items.length;k++){const it=items[k];
    if(it.type==='image'&&it.src){await flush();const im=await loadImg(it.src);const dx=(it.x-vx)*sc,dy=(it.y-vy)*sc,dw=it.w*sc,dh=it.h*sc;x.save();rrPath(x,dx,dy,dw,dh,14*sc);x.clip();drawFit(x,im,dx,dy,dw,dh,'cover');x.restore();}
    else pend.push(els[k]);}
   await flush();
+  if(S.settings.exportBar){const cl=bar.cloneNode(true);cl.classList.remove('hid','drag');cl.removeAttribute('id');cl.id='bar';
+   const r=bar.getBoundingClientRect(),bw=r.width/K,bh=r.height/K;let bx=(r.left-OX)/K,by=(r.top-OY)/K;bx=clamp(bx,0,Math.max(0,W-bw));by=clamp(by,0,Math.max(0,H-bh));
+   cl.style.cssText=`position:absolute;left:${bx}px;top:${by}px;transform:scale(${1/K});transform-origin:0 0;opacity:1;transition:none;display:flex`;
+   const no=cl.querySelector('#slNo');if(no)no.innerHTML=`${i+1}<small>von ${S.slides.length}</small>`;
+   const dis=(a,v)=>{const b2=cl.querySelector(`[data-act="${a}"]`);if(b2){if(v)b2.setAttribute('disabled','');else b2.removeAttribute('disabled');}};dis('prev',i===0);dis('next',i===S.slides.length-1);dis('last',i===S.slides.length-1);
+   const dt=cl.querySelector('#dirty');if(dt)dt.remove();
+   pend.push(cl);await flush();}
  }finally{host.remove();updateSel();}
  return c;}
 const blobOf=(c,type,q)=>new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(new Error('blob')),type,q);}catch(e){rej(e);}});
@@ -1503,9 +1520,9 @@ $('#fopen').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
  dialog({title:'Datei öffnen',body:`<b>${esc(f.name)}</b> enthält ${n} Folie${n===1?'':'n'}${(d.classes||[]).length?`, ${(d.classes||[]).length} Klasse(n)`:''}${(d.templates||[]).length?` und ${(d.templates||[]).length} Vorlage(n)`:''}.<br><br>
   <b>Ersetzen:</b> Die Datei wird komplett geöffnet und ersetzt die aktuellen Folien.<br><b>Anhängen:</b> Die Folien kommen hinter die aktuellen Folien; Klassen, eigene Bilder und Vorlagen werden ergänzt.`,
   ok:'Ersetzen',extra:'<button class="btn" data-merge>Hinten anhängen</button>',onOk:()=>openReplace(d,f.name),onOpen:dl=>{$('[data-merge]',dl).onclick=()=>{closeModal();openMerge(d,f.name);};}});});
-function openReplace(d,name){if(editing)stopEdit();S=normalize(d);if(!S.docId)S.docId=uid();timers.clear();sel=null;fileHandle=null;hist=[];redoSt=[];lastSnap=snapOf();
+function openReplace(d,name){if(editing)stopEdit();migrateFormat(d);S=normalize(d);fit();if(!S.docId)S.docId=uid();timers.clear();sel=null;fileHandle=null;hist=[];redoSt=[];lastSnap=snapOf();
  document.title=S.title;renderSlide();buildTb();placeBar();applyAutoHide();markDirty();toast(`„${name}“ geöffnet – mit „Speichern“ sicherst du sie in dieser neuen Version`);}
-function openMerge(d,name){if(editing)stopEdit();d=normalize(d);const start=S.slides.length,cmap={};
+function openMerge(d,name){if(editing)stopEdit();d=normalize(d);if(d.format)shiftData(d,(H-fmtH(d.format))/2);else shiftData(d,(H-900)/2);const start=S.slides.length,cmap={};
  for(const c of d.customBgs)if(!S.customBgs.some(x=>x.id===c.id||x.src===c.src))S.customBgs.push(c);
  for(const c of d.classes){const ex=S.classes.find(x=>x.name===c.name);if(ex)cmap[c.id]=ex.id;else{const k=clone(c);if(classById(k.id))k.id=uid();cmap[c.id]=k.id;S.classes.push(k);}}
  for(const t of d.templates)if(!S.templates.some(x=>x.id===t.id))S.templates.push(t);
