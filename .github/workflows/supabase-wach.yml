@@ -1,0 +1,13 @@
+name: Supabase wachhalten
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wach-Tabelle abfragen
+        run: |
+          curl -sf "${{ secrets.SUPABASE_URL }}/rest/v1/wach?select=id" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY }}"
