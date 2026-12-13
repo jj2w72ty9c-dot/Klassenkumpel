@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Klassenkumpel</title>
@@ -345,16 +343,33 @@ textarea.t{height:210px;padding:10px 12px;resize:vertical;line-height:1.4}
 .lwn{display:flex;gap:6px;padding:4px 2px}
 .lwn input{flex:1;min-width:0;height:34px}
 .ssw{flex:1;min-height:0;display:flex;flex-direction:column}
-.ssv{width:100%;max-height:36%;flex:none}
-.sscols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:.3em}
-.ssc{min-height:0;display:flex;flex-direction:column}
-.ssh{font-weight:700;font-size:.85em;display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid currentColor;padding-bottom:.15em;margin-bottom:.3em}
-.ssh b{font-size:.75em;opacity:.8;font-weight:600}
-.ssl{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.25em}
-.ssl em{font-size:.7em;opacity:.55}
-.ssa{display:flex;justify-content:space-between;gap:.6em;align-items:baseline;font-size:.72em;background:rgba(127,127,127,.08);border-left:4px solid var(--sc);border-radius:6px;padding:.25em .5em;cursor:pointer}
-.ssa span{overflow-wrap:anywhere}
-.ssa i{font-style:normal;color:var(--sc);white-space:nowrap;letter-spacing:.05em}
+.sshd{display:flex;justify-content:space-between;font-weight:700;font-size:.85em;margin-bottom:.1em}
+.sshd span{display:flex;gap:.45em;align-items:baseline}
+.sshd b{font-size:1.25em}
+.sshd .pro{color:#3f9a5a}.sshd .con{color:#c4533f}
+.ssarea{position:relative;flex:1;min-height:3em;overflow:hidden}
+.ssx{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%}
+.ssb{width:100%;display:grid;grid-template-columns:repeat(4,1fr) .4fr repeat(4,1fr);grid-template-rows:auto auto;column-gap:3px;transform-origin:50% 100%;transition:transform .6s ease}
+.ssst{grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:0 1px 3px;min-width:0}
+.ssk{font-size:.6em;line-height:1.2;border-radius:7px;padding:.35em .45em;color:#fff;font-weight:600;cursor:pointer;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.ssk.pro{background:#3f9a5a}.ssk.con{background:#c4533f}
+.ssk i{font-style:normal;opacity:.8;margin-left:.3em;font-weight:700}
+.ssbeam{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:subgrid;height:1.3em}
+.ssfd{display:flex;align-items:center;justify-content:center;font-size:.6em;font-weight:700;border-radius:5px;color:#fff}
+.ssfd.pro{background:#7fb991}.ssfd.con{background:#d98f81}
+.sspv{background:#6b7378;border-radius:5px}
+.ssf{width:9%;aspect-ratio:1/1;background:#9aa39e;clip-path:polygon(50% 0,100% 100%,0 100%);margin-top:-1px}
+.ssg{width:34%;height:.3em;border-radius:99px;background:#9aa39e}
+.sse{position:absolute;inset:0 0 40% 0;display:flex;align-items:center;justify-content:center;font-size:.75em;opacity:.55;pointer-events:none}
+.sspool{flex:none;max-height:32%;overflow:hidden;display:flex;flex-wrap:wrap;gap:.3em;margin-top:.45em;padding-top:.45em;border-top:2px dashed rgba(127,127,127,.3);align-content:flex-start}
+.ssp{display:flex;align-items:baseline;gap:.45em;font-size:.6em;background:rgba(127,127,127,.08);border-left:4px solid;border-radius:7px;padding:.3em .55em;cursor:pointer;max-width:100%}
+.ssp:hover{background:rgba(127,127,127,.16)}
+.ssp.pro{border-color:#3f9a5a}.ssp.con{border-color:#c4533f}
+.ssp em{font-style:normal;font-weight:700;font-size:.85em}
+.ssp.pro em,.ssp.pro i{color:#3f9a5a}.ssp.con em,.ssp.con i{color:#c4533f}
+.ssp span{overflow-wrap:anywhere}
+.ssp i{font-style:normal;white-space:nowrap}
+.sspe{font-size:.6em;opacity:.55}
 .dch{display:flex;gap:.5em;align-items:baseline;flex-wrap:wrap;font-weight:700;font-size:.85em;margin:-.2em 0 .5em}
 .dch em{font-style:normal;font-weight:400;opacity:.6;font-size:.85em}
 .dcrows{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.35em;overflow:hidden}
@@ -769,7 +784,7 @@ function renderSlide(){
 function buildItem(it){const el=document.createElement('div');el.className='it '+it.type;el.dataset.id=it.id;fillItem(el,it);place(el,it);return el;}
 function place(el,it){el.style.left=it.x+'px';el.style.top=it.y+'px';el.style.width=it.w+'px';el.style.height=it.h+'px';el.style.zIndex=it.z||0;if(it.type==='timer')fitTimer(el,it);}
 function rerender(it){const old=elOf(it.id);if(editing===it.id&&old){it.html=old.textContent.trim()?old.innerHTML:'';editing=null;getSelection().removeAllRanges();}const n=buildItem(it);if(old)old.replaceWith(n);else stage.insertBefore(n,$('#sel'));const h=$('#hint');if(h)h.remove();requestAnimationFrame(()=>afterFit(n));updateSel();return n;}
-function afterFit(el){const it=findItem(el.dataset.id);if(!it)return;
+function afterFit(el){if(el.querySelector&&el.querySelector('.ssx'))fitSeesaw(el);const it=findItem(el.dataset.id);if(!it)return;
  if(it.type==='groups'){const gg=$('.gg',el);if(!gg)return;let fs=it.fs||22;gg.style.fontSize=fs+'px';let guard=0;while((gg.scrollHeight>gg.clientHeight+1||gg.scrollWidth>gg.clientWidth+1)&&fs>9&&guard++<60){fs-=1;gg.style.fontSize=fs+'px';}}
  if(it.type==='date'||it.type==='link'){const tx=$(it.type==='date'?'.dtx':'span',el);if(tx&&tx.scrollWidth>tx.clientWidth+1){const add=tx.scrollWidth-tx.clientWidth+6;it.w=Math.min(W,Math.ceil(it.w+add));it.x=Math.max(0,Math.round(it.x-add/2));place(el,it);updateSel();}}
  if(it.type==='text'&&editing!==it.id&&el.scrollHeight>el.clientHeight+2){it.h=Math.ceil(el.scrollHeight+2);place(el,it);updateSel();}
@@ -815,7 +830,7 @@ function fillItem(el,it){
  case 'shape':el.style.background='transparent';el.innerHTML=shapeSvg(it);break;
  case 'ink':el.style.background='transparent';el.innerHTML=inkSvg(it);break;
  case 'social':{const m=SOC[it.mode]||SOC.einzel,c=it.color||m.c;el.style.boxShadow=(!it.bg||it.bg==='transparent')?'none':'';el.style.fontSize=Math.round(Math.min(it.w,it.h*1.15)*.11)+'px';el.innerHTML=`<svg viewBox="0 0 64 64" style="color:${c};height:${Math.round(it.h*(it.label!==false?.58:.8))}px;width:${Math.round(it.w*.88)}px">${m.ic}</svg>${it.label!==false?`<div class="sfl" style="color:${c}">${m.name}</div>`:''}`;break;}
- case 'poll':case 'cloud':case 'seesaw':case 'decide':el.style.fontSize=(it.fs||28)+'px';el.innerHTML=liveHtml(it);break;
+ case 'poll':case 'cloud':case 'seesaw':case 'decide':el.style.fontSize=(it.fs||28)+'px';el.innerHTML=liveHtml(it);if(it.type==='seesaw')requestAnimationFrame(()=>fitSeesaw(el));break;
  case 'agenda':{
   el.style.fontSize=it.fs+'px';const rows=it.rows||[];const cur=rows.findIndex(r=>!r.done);const hasT=rows.some(r=>r.t);
   el.innerHTML=`<div class="ah"><span>${esc(it.title||'Stundenablauf')}</span><small>${rows.filter(r=>r.done&&r.txt).length} von ${rows.filter(r=>r.txt).length} erledigt</small></div>`+
@@ -1085,6 +1100,8 @@ stage.addEventListener('click',e=>{const ctl=e.target.closest('[data-ctl]');if(!
  case 'lstart':liveStart(it);break;case 'lstop':liveStop(it);break;
  case 'lhide':it.hide=!it.hide;rerender(it);commit();break;
  case 'lword':case 'larg':wordPop(it,ctl.dataset.k,ctl);break;
+ case 'lplace':it.placed=it.placed||{};it.placed[ctl.dataset.k]=true;rerender(it);commit();break;
+ case 'lplaceall':{it.placed=it.placed||{};seesawArgs(it).list.forEach(x=>it.placed[x.k]=true);rerender(it);commit();break;}
  case 'lclh':clusterPop(it,ctl.dataset.cid,ctl);break;
  case 'lview':it.view=it.view==='cluster'?'cloud':'cluster';rerender(it);commit();break;
  case 'lpick':pickWord(it);break;case 'lunpick':it.pick=null;rerender(it);commit();break;
@@ -1350,7 +1367,7 @@ $('#lvpop').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');i
  const t=b.dataset.lv;
  if(t==='poll')addItem(Object.assign(base,{type:'poll',w:960,h:520,fs:28,options:[],multi:false}));
  else if(t==='cloud')addItem(Object.assign(base,{type:'cloud',w:1040,h:540,fs:28,max:3,banned:[],clusters:[],cmap:{},view:'cloud',pick:null}));
- else if(t==='seesaw')addItem(Object.assign(base,{type:'seesaw',w:1200,h:660,fs:26,labels:['Pro','Contra'],max:3,banned:[]}));
+ else if(t==='seesaw')addItem(Object.assign(base,{type:'seesaw',w:1300,h:740,fs:26,labels:['Pro','Contra'],max:3,banned:[],place:'auto',placed:{}}));
  else addItem(Object.assign(base,{type:'decide',w:1120,h:660,fs:26,mode:'duel',va:'',vb:'',crit:[],wmode:'students'}));});
 function findAny(id){for(const sl of S.slides){const f=sl.items.find(i=>i.id===id);if(f)return f;}return S.globals.find(i=>i.id===id)||null;}
 function liveCounts(it){const opts=it.options||[],c=opts.map(()=>0);let n=0;for(const v of Object.values(it.votes||{})){const a=[].concat(v).filter(i=>Number.isInteger(i)&&i>=0&&i<opts.length);if(a.length)n++;a.forEach(i=>c[i]++);}return {c,n};}
@@ -1381,12 +1398,19 @@ function liveHtml(it){const on=!!LIVE[it.id],q=`<div class="lvq">${esc(it.questi
   else{const mx=L[0].c,f=clamp(1.25-L.length*.012,.55,1.15),ord=[];L.forEach((w,i)=>i%2?ord.push(w):ord.unshift(w));
    body=`<div class="lvw">${ord.map(w=>`<span data-ctl="lword" data-k="${esc(w.k)}"${cls(w)} title="${esc(w.w)} (${w.c}×)" style="font-size:${((.75+1.9*Math.sqrt(w.c/mx))*f).toFixed(2)}em;color:${LVCOL[hashN(w.k)%LVCOL.length]}">${esc(w.w)}</span>`).join('')}</div>`;}
   extra=`<button class="sec" data-ctl="lview">${it.view==='cluster'?'Wolke':'Cluster'}</button><button class="sec" data-ctl="lpick">${pk?'Neues Wort':'Zufallswort'}</button>${pk?'<button class="sec" data-ctl="lunpick" title="Hervorhebung aufheben">×</button>':''}`;}
- else if(it.type==='seesaw'){const r=seesawArgs(it),Lb=it.labels||['Pro','Contra'];n=r.n;const tot=r.pro+r.con;const a=it.hide||!tot?0:clamp((r.con-r.pro)/tot*16,-16,16);
-  const box=(x,lab,val,col)=>`<g transform="translate(${x} 0)"><rect x="-58" y="10" width="116" height="44" rx="10" fill="${col}"/><text x="0" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${it.hide?'?':val}</text></g>`;
-  const svg=`<svg class="ssv" viewBox="0 0 420 122"><polygon points="210,64 186,116 234,116" fill="#9aa39e"/><rect x="150" y="114" width="120" height="6" rx="3" fill="#9aa39e"/>
-   <g transform="rotate(${a.toFixed(2)} 210 64)"><rect x="20" y="56" width="380" height="10" rx="5" fill="#6b7378"/>${box(78,Lb[0],r.pro,'#3f9a5a')}${box(342,Lb[1],r.con,'#c4533f')}</g></svg>`;
-  const col=(sd,lab,c)=>{const l=r.list.filter(x=>x.s===sd);return `<div class="ssc"><div class="ssh" style="color:${c}">${esc(lab)}<b>${it.hide?'':l.length+' Argument'+(l.length===1?'':'e')}</b></div><div class="ssl">${it.hide?'':l.map(x=>{const av=Math.round(x.w/x.n);return `<div class="ssa" data-ctl="larg" data-k="${esc(x.k)}" style="--sc:${c}"><span>${esc(x.t)}</span><i>${'●'.repeat(av)}${'○'.repeat(4-av)}${x.n>1?` ×${x.n}`:''}</i></div>`;}).join('')||`<em>${on?'Warte auf Argumente …':'Noch keine Argumente'}</em>`}</div></div>`;};
-  body=`<div class="ssw">${svg}<div class="sscols">${col('pro',Lb[0],'#3f9a5a')}${col('con',Lb[1],'#c4533f')}</div></div>`;}
+ else if(it.type==='seesaw'){const r=seesawArgs(it),Lb=it.labels||['Pro','Contra'];n=r.n;const man=it.place==='teacher',pl=it.placed||{};
+  const onB=r.list.filter(x=>!man||pl[x.k]),pool=man?r.list.filter(x=>!pl[x.k]):[];
+  const pro=onB.filter(x=>x.s==='pro').reduce((a,x)=>a+x.w,0),con=onB.filter(x=>x.s==='con').reduce((a,x)=>a+x.w,0),tot=pro+con;
+  const a=it.hide||!tot?0:clamp((con-pro)/tot*8,-8,8);const zone=x=>clamp(Math.round(x.w/x.n),1,4);
+  const card=x=>{const z=zone(x);return `<div class="ssk ${x.s}" lang="de" data-ctl="larg" data-k="${esc(x.k)}"><span>${esc(x.t)}</span>${x.n>1?`<i>×${x.n}</i>`:''}</div>`;};
+  const cells=[];for(const sd of ['pro','con'])for(const z of (sd==='pro'?[4,3,2,1]:[1,2,3,4]))cells.push({sd,z,items:it.hide?[]:onB.filter(x=>x.s===sd&&zone(x)===z)});
+  const colOf=c=>c.sd==='pro'?5-c.z:5+c.z;
+  const stacks=cells.map(c=>`<div class="ssst" style="grid-column:${colOf(c)}">${c.items.map(card).join('')}</div>`).join('');
+  const fields=cells.map(c=>`<div class="ssfd ${c.sd}" style="grid-column:${colOf(c)}">${c.z}</div>`).join('');
+  const head=`<div class="sshd"><span class="pro">${esc(Lb[0])}<b>${it.hide?'':pro}</b></span><span class="con"><b>${it.hide?'':con}</b>${esc(Lb[1])}</span></div>`;
+  const poolH=man&&!it.hide?`<div class="sspool">${pool.length?pool.map(x=>`<div class="ssp ${x.s}" data-ctl="lplace" data-k="${esc(x.k)}" title="Auf die Wippe legen"><em>${esc(x.s==='pro'?Lb[0]:Lb[1])}</em><span>${esc(x.t)}</span><i>${'●'.repeat(zone(x))}${'○'.repeat(4-zone(x))}${x.n>1?` ×${x.n}`:''}</i></div>`).join(''):`<div class="sspe">${r.list.length?'Alle Argumente liegen auf der Wippe.':(on?'Warte auf Argumente – sie erscheinen zuerst hier unten.':'Noch keine Argumente')}</div>`}</div>`:'';
+  body=`<div class="ssw">${head}<div class="ssarea"><div class="ssx"><div class="ssb" style="transform:rotate(${a.toFixed(2)}deg)">${stacks}<div class="ssbeam">${fields}<div class="sspv" style="grid-column:5"></div></div></div><div class="ssf"></div><div class="ssg"></div></div>${!man&&!onB.length&&!it.hide?`<div class="sse">${on?'Warte auf Argumente …':'Noch keine Argumente'}</div>`:''}</div>${poolH}</div>`;
+  if(man&&pool.length)extra='<button class="sec" data-ctl="lplaceall">Alle auflegen</button>';}
  else if(it.type==='decide'){const r=decideCalc(it);n=r.n;const duel=it.mode==='duel',stu=it.wmode==='students';
   sub=duel?`<div class="dch"><span style="color:${DCA}">${esc(it.va)}</span><em>oder</em><span style="color:${DCB}">${esc(it.vb)}</span></div>`:`<div class="dch"><em>Bewertung:</em><span>${esc(it.va)}</span></div>`;
   const wb=rw=>stu?(n?`Wichtung Ø ${de1(rw.w)} von 10`:''):(`Wichtung ${rw.w} von 10`);
@@ -1406,6 +1430,9 @@ function liveHtml(it){const on=!!LIVE[it.id],q=`<div class="lvq">${esc(it.questi
  const btns=`<span class="lbtns">${extra}<button class="sec" data-ctl="lhide">${it.hide?'Ergebnis zeigen':'Verbergen'}</button>${on?'<button data-ctl="lstop">Beenden</button>':'<button data-ctl="lstart">Starten</button>'}</span>`;
  let join='';if(on&&livePage()){const url=livePage()+'?c='+it.code;let qs='';try{qs=QR.svg(url,2);}catch(e){}join=`<div class="lvj"><div class="lvqr">${qs}</div><div class="lvc">Code<b>${esc(it.code)}</b></div><div class="lvu">${esc(livePage().replace(/^https?:\/\//,''))}</div></div>`;}
  return `<div class="lv"><div class="lvm">${q}${sub}${body}<div class="lvf">${cnt}${btns}</div></div>${join}</div>`;}
+function fitSeesaw(el){const ar=el.querySelector('.ssarea'),x=el.querySelector('.ssx'),b=el.querySelector('.ssb'),f=el.querySelector('.ssf');if(!ar||!x||!b)return;
+ x.style.transform='';const A=ar.getBoundingClientRect(),B=b.getBoundingClientRect(),F=f.getBoundingClientRect(),X=x.getBoundingClientRect();if(!A.height||!B.height)return;
+ const top=Math.min(B.top,X.top),h=X.bottom-top,w=Math.max(B.width,X.width);const s=Math.min(1,(A.height-2)/h,(A.width-2)/w);x.style.transform=`scale(${s.toFixed(4)})`;}
 function liveState(it){const b={type:it.type,pid:it.pid,question:it.question,open:!!LIVE[it.id]};
  if(it.type==='poll')return Object.assign(b,{options:it.options,multi:!!it.multi});
  if(it.type==='cloud')return Object.assign(b,{max:it.max||3});
@@ -1446,11 +1473,11 @@ function liveAnswer(id,p){const it=findAny(id);if(!it||!LIVE[id]||p.pid!==it.pid
   it.votes[dev]={r,w};}
  else return;
  liveRe(it);}
-function liveClear(it){it.votes={};it.banned=[];it.pick=null;it.pid=uid();liveSend(it.id);}
+function liveClear(it){it.votes={};it.banned=[];it.pick=null;it.placed={};it.pid=uid();liveSend(it.id);}
 function liveDialog(it){({poll:pollDialog,cloud:cloudDialog,seesaw:seesawDialog,decide:decideDialog})[it.type](it);}
 /* Wortwolke: Begriff-Menü, Cluster, Zufallswort */
 function wordPop(it,k,anchor){const p=$('#lwpop');p.dataset.id=it.id;p.dataset.k=k;
- if(it.type==='seesaw'){const a=seesawArgs(it).list.find(x=>x.k===k);p.innerHTML=`<div class="lwh">${esc(a?a.t:'')}</div><button data-lw="ban">Argument ausblenden</button>`;showPop(p,anchor);return;}
+ if(it.type==='seesaw'){const a=seesawArgs(it).list.find(x=>x.k===k);p.innerHTML=`<div class="lwh">${esc(a?a.t:'')}${a?`<small> · Gewicht ${clamp(Math.round(a.w/a.n),1,4)}${a.n>1?`, ${a.n}× genannt`:''}</small>`:''}</div>${it.place==='teacher'?'<button data-lw="unplace">Zurück in die Liste</button>':''}<button data-lw="ban" class="dng">Argument ausblenden</button>`;showPop(p,anchor);return;}
  const w=cloudWords(it).list.find(x=>x.k===k);const cur=(it.cmap||{})[k];const CL=it.clusters||[];
  p.innerHTML=`<div class="lwh">${esc(w?w.w:k)}${w&&w.c>1?` <small>${w.c}×</small>`:''}</div>
   ${CL.length?`<div class="lwl">Zuordnen zu</div>${CL.map((c,i)=>`<button data-lw="to" data-cid="${c.id}" class="${cur===c.id?'on':''}"><i style="background:${LVCOL[i%LVCOL.length]}"></i>${esc(c.name)}</button>`).join('')}`:''}
@@ -1466,6 +1493,7 @@ $('#lwpop').addEventListener('click',e=>{const b=e.target.closest('[data-lw]');i
  if(a==='ban'){it.banned=it.banned||[];it.banned.push(k);if(it.pick===k)it.pick=null;toast(it.type==='seesaw'?'Argument ausgeblendet':'Begriff ausgeblendet – „Stimmen löschen“ setzt alles zurück');}
  else if(a==='to'){it.cmap[k]=b.dataset.cid;it.view='cluster';}
  else if(a==='out')delete it.cmap[k];
+ else if(a==='unplace'){if(it.placed)delete it.placed[k];}
  else if(a==='unpick')it.pick=null;
  else if(a==='new'){const nm=$('#lwnew').value.trim();if(!nm){$('#lwnew').focus();return;}const c={id:uid(),name:nm.slice(0,30)};it.clusters.push(c);it.cmap[k]=c.id;it.view='cluster';}
  else if(a==='ren'){const nm=$('#lwren').value.trim();const c=it.clusters.find(x=>x.id===p.dataset.cid);if(c&&nm)c.name=nm.slice(0,30);}
@@ -1499,11 +1527,12 @@ function cloudDialog(it){dialog({title:it.question?'Wortwolke bearbeiten':'Wortw
 function seesawDialog(it){const L=it.labels||['Pro','Contra'];
  dialog({title:it.question?'Pro & Contra bearbeiten':'Pro & Contra',body:`<label class="f">Frage oder These</label><input class="t" id="sq" value="${esc(it.question||'')}" placeholder="z. B. Sollte der Keller mit Kalksandstein gemauert werden?">
   <div class="row2" style="gap:12px;margin-top:0"><div style="flex:1"><label class="f">Linke Seite</label><input class="t" id="sl1" value="${esc(L[0])}" maxlength="24"></div><div style="flex:1"><label class="f">Rechte Seite</label><input class="t" id="sl2" value="${esc(L[1])}" maxlength="24"></div></div>
+  <label class="f">Argumente auf die Wippe</label><div class="seg" id="sp"><button data-p="auto" class="${it.place!=='teacher'?'on':''}">Landen sofort auf der Wippe</button><button data-p="teacher" class="${it.place==='teacher'?'on':''}">Ich lege sie auf die Wippe</button></div>
   <label class="f">Argumente pro Handy</label><div class="seg" id="sm">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${(it.max||3)===n?'on':''}">${n}</button>`).join('')}</div>
-  <div class="note">Die SuS schreiben ein Argument, wählen die Seite und gewichten es von 1 (schwach) bis 4 (sehr stark). Die Wippe neigt sich zur Seite mit dem größeren Gesamtgewicht. Unpassende Argumente blendest du durch Antippen aus.</div>`,
+  <div class="note">Die SuS schreiben ein Argument, wählen die Seite und gewichten es von 1 (schwach) bis 4 (sehr stark). Jedes Argument steht auf der Wippe im Feld seines Gewichts (1 innen, 4 außen); die Wippe neigt sich zur Seite mit dem größeren Gesamtgewicht. Legst du die Argumente selbst auf, erscheinen sie zuerst unten in einer Liste und kommen per Klick auf die Wippe. Unpassende Argumente blendest du durch Antippen aus.</div>`,
   ok:it.question?'Übernehmen':'Einfügen',
-  onOpen:d=>{$('#sm',d).addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)$$('#sm button',d).forEach(x=>x.classList.toggle('on',x===b));});},
-  onOk:d=>{const q=$('#sq',d).value.trim();if(!q){$('#sq',d).focus();toast('Bitte eine Frage oder These eingeben');return false;}
+  onOpen:d=>{$('#sm',d).addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)$$('#sm button',d).forEach(x=>x.classList.toggle('on',x===b));});$('#sp',d).addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)$$('#sp button',d).forEach(x=>x.classList.toggle('on',x===b));});},
+  onOk:d=>{const q=$('#sq',d).value.trim();it.place=($('#sp .on',d)||{dataset:{p:'auto'}}).dataset.p;it.placed=it.placed||{};if(!q){$('#sq',d).focus();toast('Bitte eine Frage oder These eingeben');return false;}
    const b=$('#sm .on',d);it.question=q;it.labels=[$('#sl1',d).value.trim()||'Pro',$('#sl2',d).value.trim()||'Contra'];it.max=b?+b.dataset.n:3;if(!it.pid)it.pid=uid();
    rerender(it);if(sel===it.id)buildTb();updateSel();commit();liveSend(it.id);}});}
 function decideDialog(it){const st={mode:it.mode||'duel',wmode:it.wmode||'students',crit:(it.crit||[]).map(c=>({n:c.n,w:c.w||5}))};if(!st.crit.length)st.crit=[{n:'',w:5},{n:'',w:5},{n:'',w:5}];
