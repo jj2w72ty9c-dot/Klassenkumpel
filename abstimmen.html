@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abstimmung · Klassenkumpel</title>
+<style>
+:root{--acc:#557664;--acc-l:#e3ece6;--ink:#1f2a30;--mut:#6b7378;--line:#d9dcd8}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:#efede8;color:var(--ink);display:flex;justify-content:center;-webkit-text-size-adjust:100%}
+main{width:100%;max-width:520px;padding:22px 16px 40px;box-sizing:border-box}
+.top{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--mut);margin:2px 0 16px}
+.top i{width:8px;height:8px;border-radius:50%;background:#b7bdb9}
+.top i.on{background:#3f9a5a}
+.card{background:#fff;border-radius:18px;padding:20px 18px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.q{font-size:21px;font-weight:700;margin:0 0 16px;line-height:1.3;overflow-wrap:anywhere}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 14px;font:inherit;font-size:17px;margin-bottom:10px;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+.opt b{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;box-sizing:border-box}
+.opt.multi b{border-radius:7px}
+.opt.on{border-color:var(--acc);background:var(--acc-l);font-weight:600}
+.opt.on b{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 4px #fff}
+input.t{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;font-size:18px;background:#fff;color:inherit}
+input.t:focus{outline:none;border-color:var(--acc)}
+.code{letter-spacing:.35em;text-align:center;font-size:30px!important;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-size:18px;font-weight:600;padding:15px;margin-top:12px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+.btn:disabled{opacity:.45}
+.msg{text-align:center;color:var(--mut);font-size:16px;line-height:1.5;margin:6px 0}
+.ok{width:64px;height:64px;border-radius:50%;background:var(--acc-l);color:var(--acc);display:flex;align-items:center;justify-content:center;margin:4px auto 12px}
+.ok svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 0}
+.chips span{background:var(--acc-l);color:var(--acc);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:600}
+.err{color:#a8402c;text-align:center;font-size:15px;margin-top:10px;min-height:1em}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 4px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.15}
+.seg button.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.lab{font-size:14px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.side{display:flex;gap:8px}
+.side button{flex:1;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 6px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;color:var(--ink)}
+.side button.pro.on{background:#3f9a5a;border-color:#3f9a5a;color:#fff}
+.side button.con.on{background:#c4533f;border-color:#c4533f;color:#fff}
+.args{margin-top:14px;display:grid;gap:6px}
+.arg{display:flex;gap:10px;align-items:center;border-radius:12px;padding:9px 12px;background:#f3f4f1;font-size:15px}
+.arg i{font-style:normal;font-weight:700;font-size:12px;border-radius:999px;padding:3px 8px;color:#fff;flex:none}
+.arg i.pro{background:#3f9a5a}.arg i.con{background:#c4533f}
+.arg span{flex:1;overflow-wrap:anywhere}
+.arg b{flex:none;color:var(--mut);font-size:13px}
+.crit{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.crit.done{border-color:var(--acc)}
+.crit h3{margin:0 0 4px;font-size:17px}
+.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:8px 2px 5px;gap:10px}
+.ends span:first-child{color:#2b6fb5}.ends span:last-child{color:#d9832a;text-align:right}
+.duel button{font-size:12.5px;padding:10px 2px}
+.duel button.a.on{background:#2b6fb5;border-color:#2b6fb5}
+.duel button.b.on{background:#d9832a;border-color:#d9832a}
+.wv{float:right;color:var(--acc)}
+.rng{width:100%;accent-color:#557664;height:30px;margin:2px 0 0}
+.rngl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+.vs{color:var(--mut);font-size:15px;margin:-8px 0 14px}
+.small{font-size:13px;color:#8a9196;text-align:center;margin-top:16px;line-height:1.4}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><i id="dot"></i><span>Klassenkumpel · Abstimmung</span></div>
+  <div class="card" id="app"><p class="msg">Lade …</p></div>
+  <div class="small">Anonym: Es werden keine Namen oder persönlichen Daten übertragen.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+'use strict';
+const CFG={url:"https://eretlueotcvtjhfkxair.supabase.co",key:"sb_publishable_eBpZ8SV2pg3OAvdxLRqT7Q_cF8IOMDq"};
+const app=document.getElementById('app'),dot=document.getElementById('dot');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+let dev;try{dev=localStorage.getItem('kk_dev');if(!dev){dev=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('kk_dev',dev);}}catch(e){dev=Math.random().toString(36).slice(2)+Date.now().toString(36);}
+let code=(new URLSearchParams(location.search).get('c')||'').replace(/\D/g,'');
+let sb=null,ch=null,state=null,waitT=null,sending=false,changing=false;
+const mine={};let draft={};   // pid -> {value} | {words:[]}
+function setDot(on){dot.classList.toggle('on',!!on);}
+function askCode(msg){setDot(false);state=null;lastJ='';
+  app.innerHTML=`<p class="q">Code eingeben</p>${msg?`<p class="msg">${esc(msg)}</p>`:''}<input class="t code" id="c" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(code)}"><button class="btn" id="go">Mitmachen</button>`;
+  const c=document.getElementById('c');c.focus();
+  const go=()=>{code=c.value.replace(/\D/g,'');if(code.length>=3)connect();};
+  document.getElementById('go').onclick=go;c.onkeydown=e=>{if(e.key==='Enter')go();};}
+function connect(){
+  if(!window.supabase||!CFG.url||CFG.url.indexOf('__')===0){app.innerHTML='<p class="msg">Die Abstimmung ist gerade nicht erreichbar. Bitte prüfe die Internetverbindung und lade die Seite neu.</p>';return;}
+  try{history.replaceState(null,'','?c='+code);}catch(e){}
+  app.innerHTML='<p class="msg">Verbinde …</p>';
+  if(!sb)sb=window.supabase.createClient(CFG.url,CFG.key);
+  if(ch){try{sb.removeChannel(ch);}catch(e){}}
+  ch=sb.channel('kk-'+code,{config:{broadcast:{self:false,ack:true}}});
+  ch.on('broadcast',{event:'poll'},({payload})=>{clearTimeout(waitT);onState(payload);});
+  ch.subscribe(st=>{
+    if(st==='SUBSCRIBED'){setDot(true);ch.send({type:'broadcast',event:'join',payload:{dev}});clearTimeout(waitT);
+      waitT=setTimeout(()=>{if(!state)askCode('Zu diesem Code läuft gerade keine Abstimmung. Bitte prüfe den Code.');},8000);}
+    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){setDot(false);}
+  });
+}
+let lastJ='';
+function onState(p){if(!p||!p.pid)return;const j=JSON.stringify(p);if(j===lastJ&&state)return;lastJ=j;const isNew=!state||state.pid!==p.pid;state=p;if(isNew){changing=false;draft={};}render();}
+function sendAnswer(value){if(sending||!ch)return;sending=true;const er=document.getElementById('err');if(er)er.textContent='';
+  const pid=state.pid;
+  Promise.resolve(ch.send({type:'broadcast',event:'answer',payload:{pid,dev,value}})).then(r=>{sending=false;
+    if(r==='ok'||r===undefined){if(state.type==='cloud'){mine[pid]=mine[pid]||{words:[]};mine[pid].words.push(value);}else if(state.type==='seesaw'){mine[pid]=mine[pid]||{args:[]};mine[pid].args.push(value);draft={};}else mine[pid]={value};changing=false;render();}
+    else{const e2=document.getElementById('err');if(e2)e2.textContent='Nicht angekommen – bitte nochmal versuchen.';const b=document.getElementById('send');if(b)b.disabled=false;}
+  }).catch(()=>{sending=false;const e2=document.getElementById('err');if(e2)e2.textContent='Nicht angekommen – bitte nochmal versuchen.';const b=document.getElementById('send');if(b)b.disabled=false;});}
+function chips(a){return `<div class="chips">${a.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;}
+function render(){const p=state;const q=`<p class="q">${esc(p.question)}</p>`;
+  if(!p.open){app.innerHTML=q+'<p class="msg">Die Abstimmung ist beendet.<br>Danke fürs Mitmachen!</p>';return;}
+  const m=mine[p.pid];
+  if(p.type==='poll'){
+    if(m&&!changing){const v=[].concat(m.value);app.innerHTML=q+`<div class="ok">${CHECK}</div><p class="msg">Danke! Deine Stimme ist angekommen.</p>${chips(v.map(i=>p.options[i]))}<button class="btn sec" id="chg">Antwort ändern</button>`;
+      document.getElementById('chg').onclick=()=>{changing=true;render();};return;}
+    const sel=new Set(m?[].concat(m.value):[]);
+    app.innerHTML=q+p.options.map((o,i)=>`<button class="opt${p.multi?' multi':''}${sel.has(i)?' on':''}" data-i="${i}"><b></b><span>${esc(o)}</span></button>`).join('')+
+      (p.multi?`<button class="btn" id="send"${sel.size?'':' disabled'}>Abschicken</button>`:'')+'<div class="err" id="err"></div>'+(p.multi?'<p class="msg" style="font-size:14px">Mehrere Antworten möglich.</p>':'');
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(!p.multi){sendAnswer(i);return;}
+      sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('on',sel.has(i));document.getElementById('send').disabled=!sel.size;});
+    const sb2=document.getElementById('send');if(sb2)sb2.onclick=()=>{sb2.disabled=true;sendAnswer([...sel].sort((a,b)=>a-b));};
+    return;}
+  if(p.type==='cloud'){const words=(m&&m.words)||[],max=p.max||3,left=max-words.length;
+    if(left<=0){app.innerHTML=q+`<div class="ok">${CHECK}</div><p class="msg">Danke! Deine Begriffe sind angekommen.</p>${chips(words)}`;return;}
+    app.innerHTML=q+`<input class="t" id="w" maxlength="40" autocomplete="off" placeholder="Ein Begriff"><button class="btn" id="send" disabled>Abschicken</button><div class="err" id="err"></div>
+      <p class="msg" style="font-size:14px">${max===1?'Du kannst einen Begriff schicken.':`Noch ${left} von ${max} Begriffen möglich.`}</p>${words.length?chips(words):''}`;
+    const w=document.getElementById('w'),b=document.getElementById('send');w.focus();
+    w.oninput=()=>{b.disabled=!w.value.trim();};
+    const go=()=>{const v=w.value.trim().replace(/\s+/g,' ');if(!v)return;b.disabled=true;sendAnswer(v.slice(0,40));};
+    b.onclick=go;w.onkeydown=e=>{if(e.key==='Enter')go();};return;}
+  if(p.type==='seesaw'){const args=(m&&m.args)||[],max=p.max||3,left=max-args.length,L=p.labels||['Pro','Contra'];
+    const list=args.length?`<div class="args">${args.map(a=>`<div class="arg"><i class="${a.s}">${esc(a.s==='pro'?L[0]:L[1])}</i><span>${esc(a.t)}</span><b>${'●'.repeat(a.w)}${'○'.repeat(4-a.w)}</b></div>`).join('')}</div>`:'';
+    if(left<=0){app.innerHTML=q+`<div class="ok">${CHECK}</div><p class="msg">Danke! Deine Argumente sind angekommen.</p>${list}`;return;}
+    const st={s:draft.s||null,w:draft.w||0};
+    app.innerHTML=q+`<div class="side"><button class="pro${st.s==='pro'?' on':''}" data-s="pro">${esc(L[0])}</button><button class="con${st.s==='con'?' on':''}" data-s="con">${esc(L[1])}</button></div>
+      <div class="lab">Dein Argument</div><input class="t" id="w" maxlength="80" autocomplete="off" placeholder="Kurz und knapp" value="${esc(draft.t||'')}">
+      <div class="lab">Wie stark ist das Argument?</div><div class="seg" id="wg">${[1,2,3,4].map(n=>`<button data-w="${n}" class="${st.w===n?'on':''}">${n}<br><small style="font-weight:400;font-size:11px">${['schwach','mittel','stark','sehr stark'][n-1]}</small></button>`).join('')}</div>
+      <button class="btn" id="send" disabled>Abschicken</button><div class="err" id="err"></div>
+      <p class="msg" style="font-size:14px">${max===1?'Du kannst ein Argument schicken.':`Noch ${left} von ${max} Argumenten möglich.`}</p>${list}`;
+    const w=document.getElementById('w'),b=document.getElementById('send');
+    const upd=()=>{draft.t=w.value;b.disabled=!(st.s&&st.w&&w.value.trim());};
+    app.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{st.s=draft.s=x.dataset.s;app.querySelectorAll('[data-s]').forEach(y=>y.classList.toggle('on',y===x));upd();});
+    app.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{st.w=draft.w=+x.dataset.w;app.querySelectorAll('[data-w]').forEach(y=>y.classList.toggle('on',y===x));upd();});
+    w.oninput=upd;upd();
+    b.onclick=()=>{const t=w.value.trim().replace(/\s+/g,' ').slice(0,80);if(!t||!st.s||!st.w)return;b.disabled=true;sendAnswer({t,s:st.s,w:st.w});};return;}
+  if(p.type==='decide'){const duel=p.mode==='duel',C=p.crit||[];
+    const sub=duel?`<p class="vs"><b style="color:#2b6fb5">${esc(p.va)}</b> oder <b style="color:#d9832a">${esc(p.vb)}</b>?</p>`:`<p class="vs">Bewerte: <b>${esc(p.va)}</b></p>`;
+    if(m&&!changing){app.innerHTML=q+sub+`<div class="ok">${CHECK}</div><p class="msg">Danke! Deine Bewertung ist angekommen.</p><button class="btn sec" id="chg">Bewertung ändern</button>`;
+      document.getElementById('chg').onclick=()=>{changing=true;render();};return;}
+    const r=m?m.value.r.slice():C.map(()=>null),w=m&&m.value.w?m.value.w.slice():C.map(()=>5);
+    const DL=['deutlich','eher','gleich','eher','deutlich'];
+    app.innerHTML=q+sub+C.map((c,i)=>`<div class="crit" data-c="${i}"><h3>${esc(c)}</h3>
+      ${p.tw?`<div class="lab" style="margin-top:6px">Wie wichtig ist dir das? <b class="wv" id="wv${i}">${w[i]} von 10</b></div><input type="range" class="rng" min="1" max="10" step="1" value="${w[i]}" data-w="${i}"><div class="rngl"><span>unwichtig</span><span>sehr wichtig</span></div>`:''}
+      ${duel?`<div class="ends"><span>← ${esc(p.va)}</span><span>${esc(p.vb)} →</span></div><div class="seg duel" data-k="r">${[-2,-1,0,1,2].map((v,j)=>`<button data-v="${v}" class="${v<0?'a':v>0?'b':''}${r[i]===v?' on':''}">${DL[j]}</button>`).join('')}</div>`
+        :`<div class="lab" style="margin-top:6px">1 = schlecht · 5 = sehr gut</div><div class="seg" data-k="r">${[1,2,3,4,5].map(v=>`<button data-v="${v}" class="${r[i]===v?'on':''}">${v}</button>`).join('')}</div>`}</div>`).join('')+
+      `<button class="btn" id="send">Abschicken</button><div class="err" id="err"></div>`;
+    const b=document.getElementById('send');
+    const upd=()=>{const ok=r.every(x=>x!==null);b.disabled=!ok;app.querySelectorAll('.crit').forEach(c=>c.classList.toggle('done',r[+c.dataset.c]!==null));};
+    app.querySelectorAll('.crit .seg').forEach(sg=>{const i=+sg.closest('.crit').dataset.c,k=sg.dataset.k;
+      sg.querySelectorAll('button').forEach(x=>x.onclick=()=>{const v=+x.dataset.v;if(k==='r')r[i]=v;else w[i]=v;sg.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));upd();});});
+    app.querySelectorAll('.rng').forEach(x=>x.oninput=()=>{const i=+x.dataset.w;w[i]=+x.value;document.getElementById('wv'+i).textContent=w[i]+' von 10';});
+    upd();b.onclick=()=>{b.disabled=true;sendAnswer({r,w:p.tw?w:null});};return;}
+  app.innerHTML=q+'<p class="msg">Bitte warten …</p>';}
+if(code)connect();else askCode('');
+})();
+</script>
+</body>
+</html>
