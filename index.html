@@ -444,6 +444,7 @@ textarea.t{height:210px;padding:10px 12px;resize:vertical;line-height:1.4}
 .dcrow select{height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;padding:0 6px}
 #lvpop .sfg svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lvcfg{display:grid;gap:4px;max-width:560px}
+.lvcfg input:disabled{background:#eef0ed;color:#6b7378;cursor:not-allowed}
 .lvst{margin-top:10px;font-size:14px;font-weight:600}
 .lvst.ok{color:#3f7d52}.lvst.bad{color:#a8402c}
 .prs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
@@ -557,6 +558,7 @@ textarea.t{height:210px;padding:10px 12px;resize:vertical;line-height:1.4}
 (()=>{
 'use strict';
 const ORIG='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const LIVE_FIXED=/*KKLIVE*/{"url": "https://eretlueotcvtjhfkxair.supabase.co", "key": "sb_publishable_eBpZ8SV2pg3OAvdxLRqT7Q_cF8IOMDq"}/*KKLIVE*/;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const W=1600;let H=900;
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
@@ -754,6 +756,7 @@ function normalize(s){
  if(!Array.isArray(s.globals))s.globals=[];
  s.bgPerSlide=!!s.bgPerSlide;
  s.live=Object.assign({url:'',key:'',page:''},s.live||{});
+ if(LIVE_FIXED&&!s.live.url&&!s.live.key){s.live.url=LIVE_FIXED.url;s.live.key=LIVE_FIXED.key;}
  if(!s.live.url){try{const l=JSON.parse(localStorage.getItem('kk_live')||'null');if(l&&l.url)Object.assign(s.live,l);}catch(e){}}
  if(s.bg.type==='image'&&s.bg.image){const id=uid();s.customBgs.push({id,name:'Eigenes Bild',src:s.bg.image,dark:null});s.bg.type='custom';s.bg.custom=id;s.bg.image=null;}
  s.cur=clamp(s.cur|0,0,s.slides.length-1);
@@ -1433,6 +1436,11 @@ function liveDownload(){const pr=keyProblem();if(pr){const st=$('#lvst');if(st){
  const html=VOTE_TPL.replace("'__KK_URL__'",JSON.stringify(S.live.url)).replace("'__KK_KEY__'",JSON.stringify(S.live.key));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='abstimmen.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
  const st=$('#lvst');if(st){st.textContent='abstimmen.html wurde heruntergeladen – jetzt neben den Klassenkumpel auf GitHub hochladen.';st.className='lvst ok';}}
+function liveFixDownload(){const st=$('#lvst');const pr=keyProblem();if(pr){if(st){st.textContent=pr;st.className='lvst bad';}return;}
+ const cfg=JSON.stringify({url:S.live.url,key:S.live.key}).replace(/</g,'\\u003c');
+ const html=ORIG.replace(/\/\*KKLIVE\*\/[\s\S]*?\/\*KKLIVE\*\//,()=>'/*KKLIVE*/'+cfg+'/*KKLIVE*/').replace(/(<script id="cs-data" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'null'+b);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='index.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+ if(st){st.textContent='index.html mit fest eingebauten Angaben wurde heruntergeladen – jetzt auf GitHub die alte index.html damit ersetzen.';st.className='lvst ok';}}
 function livePop(anchor){const p=$('#lvpop');p.innerHTML=`<div class="sfg">
  <button data-lv="poll"><svg viewBox="0 0 24 24"><path d="M5 19V13M10 19V8M15 19v-4M20 19V5"/></svg>Umfrage</button>
  <button data-lv="cloud"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 8.6a3.75 3.75 0 0 1 .5 7.4H7z"/><path d="M9 13.5h6"/></svg>Wortwolke</button>
@@ -1905,7 +1913,8 @@ function renderTab(){const tc=$('#tabc');if(!tc)return;$$('.tabs [data-tab]').fo
    <label class="f">Publishable Key</label><input class="t" id="lvkey" placeholder="sb_publishable_…" value="${esc(L.key)}" autocomplete="off" spellcheck="false">
    <label class="f">Adresse der Abstimmungsseite</label><input class="t" id="lvpage" placeholder="${esc(livePageDefault()||'https://name.github.io/klassenkumpel/abstimmen.html')}" value="${esc(L.page)}" autocomplete="off" spellcheck="false"></div>
    <div class="note">Leer lassen, wenn „abstimmen.html“ im selben Ordner liegt wie der Klassenkumpel – dann wird die Adresse automatisch gebildet${livePageDefault()?` (<b>${esc(livePageDefault())}</b>)`:''}.</div>
-   <div class="row2"><button class="btn" data-lvtest>Verbindung testen</button><button class="btn pri" data-lvdl>Abstimmungsseite herunterladen</button></div><div class="lvst" id="lvst"></div>
+   ${LIVE_FIXED?`<div class="note" style="color:#3f7d52"><b>Voreingestellt:</b> In dieser Tool-Version sind Projekt-URL und Key eingebaut; jede neue Datei startet damit. Du kannst sie hier trotzdem jederzeit ändern – die Änderung gilt dann für diese Datei.${L.url!==LIVE_FIXED.url||L.key!==LIVE_FIXED.key?' <button class="btn sm" data-lvreset>Eingebaute Werte wiederherstellen</button>':''}</div>`:''}<div class="row2"><button class="btn" data-lvtest>Verbindung testen</button><button class="btn pri" data-lvdl>Abstimmungsseite herunterladen</button></div><div class="lvst" id="lvst"></div>
+   ${`<h4>${LIVE_FIXED?'Neue Werte einbauen':'Fest einbauen'}</h4><div class="note" style="margin-top:0">Damit jede neue Datei mit diesen URL- und Key-Angaben startet: Verbindung testen, dann das Tool mit diesen Angaben herunterladen und auf GitHub als <b>index.html</b> ersetzen.</div><div class="row2"><button class="btn" data-lvfix>Tool mit diesen Angaben herunterladen (index.html)</button></div>`}
    <h4>So richtest du es ein</h4><div class="note" style="line-height:1.7;margin-top:0">1. Projekt-URL und Publishable Key aus Supabase eintragen (Schritt 5 der Anleitung) und „Verbindung testen“.<br>2. „Abstimmungsseite herunterladen“ und die Datei <b>abstimmen.html</b> ins selbe GitHub-Repository hochladen wie den Klassenkumpel.<br>3. In der Menüleiste „Live“ wählen, Frage eintragen, „Starten“ – die SuS scannen den QR-Code oder geben den Code ein.</div>
    <div class="note"><b>Wichtig:</b> Hier nie das Datenbank-Passwort oder einen „secret key“ eintragen. Die Angaben werden in dieser Datei und in diesem Browser gespeichert.</div>`;}
  if(setTab==='src'){h=`<h4>Vorbild und Idee</h4><p class="srcp">Aufbau und Funktionsumfang dieses Tools sind an die Web-Anwendung <b>Classroomscreen</b> (classroomscreen.com) angelehnt: eine Präsentationsfläche mit Menüleiste und Werkzeugen wie Timer, Zufallsgenerator, Gruppeneinteilung, Datum, QR-Code und Ablauf-Liste.</p>
@@ -1929,6 +1938,8 @@ function renderTab(){const tc=$('#tabc');if(!tc)return;$$('.tabs [data-tab]').fo
 function onSetClick(e){const t=e.target,c=classById(clsSel);const q=s=>t.closest(s);
  if(q('[data-lvtest]')){liveSaveCfg();liveTest();return;}
  if(q('[data-lvdl]')){liveSaveCfg();liveDownload();return;}
+ if(q('[data-lvfix]')){liveSaveCfg();liveFixDownload();return;}
+ if(q('[data-lvreset]')){S.live.url=LIVE_FIXED.url;S.live.key=LIVE_FIXED.key;try{localStorage.setItem('kk_live',JSON.stringify(S.live));}catch(e){}markDirty();renderTab();return;}
  if(q('[data-pre]')){BG().type='preset';BG().preset=q('[data-pre]').dataset.pre;applyBg();renderSlide();commit();renderTab();}
  else if(q('[data-bgsl]')){goSlide(S.cur+(+q('[data-bgsl]').dataset.bgsl));renderTab();}
  else if(q('[data-bgcopy]')){if(confirmInline(q('[data-bgcopy]'),'Diesen Hintergrund auf alle Folien übertragen?')){const g=BG();S.slides.forEach(x=>x.bg=clone(g));commit();toast('Hintergrund auf alle Folien übertragen');}}
