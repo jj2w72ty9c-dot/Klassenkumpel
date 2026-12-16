@@ -190,7 +190,33 @@ function render(){const p=state;const q=`<p class="q">${esc(p.question)}</p>`;
     app.innerHTML=head+`<div class="tfb"><button class="tg${mm&&mm.value.v===true?' on':''}${mm&&mm.value.v===false?' off':''}" data-tf="1"><span>✓</span>${esc(L[0])}</button><button class="tr${mm&&mm.value.v===false?' on':''}${mm&&mm.value.v===true?' off':''}" data-tf="0"><span>✗</span>${esc(L[1])}</button></div><div class="err" id="err"></div>${mm?'<p class="msg">Antwort angekommen. Du kannst sie noch ändern.</p>':''}`;
     app.querySelectorAll('[data-tf]').forEach(x=>x.onclick=()=>{sendAnswer({qi:p.qi,v:x.dataset.tf==='1'});});return;}
   app.innerHTML=q+'<p class="msg">Bitte warten …</p>';}
-if(code)connect();else askCode('');
+const FOTO=(new URLSearchParams(location.search).get('foto')||'').replace(/[^a-z0-9]/gi,'');
+function fotoMode(tok){document.title='Foto senden · Klassenkumpel';document.querySelector('.top span').textContent='Klassenkumpel · Foto senden';document.querySelector('.small').textContent='Das Foto geht nur an den Klassenkumpel und wird nirgends gespeichert.';
+  app.innerHTML='<p class="q">Foto für den Klassenkumpel</p><p class="msg">Verbinde …</p>';
+  if(!window.supabase||!CFG.url||CFG.url.indexOf('__')===0){app.innerHTML='<p class="msg">Keine Verbindung möglich. Bitte Internet prüfen und die Seite neu laden.</p>';return;}
+  sb=sb||window.supabase.createClient(CFG.url,CFG.key);
+  const fc=sb.channel('kk-foto-'+tok,{config:{broadcast:{self:false,ack:true}}});let ready=false,gotRes=null,file=null;
+  fc.on('broadcast',{event:'ready'},()=>{if(!ready){ready=true;setDot(true);pick();}});
+  fc.on('broadcast',{event:'got'},()=>{if(gotRes)gotRes(true);});
+  fc.subscribe(st=>{if(st==='SUBSCRIBED'){fc.send({type:'broadcast',event:'hello',payload:{}});setTimeout(()=>{if(!ready)app.innerHTML='<p class="q">Foto für den Klassenkumpel</p><p class="msg">Der Klassenkumpel wartet gerade nicht auf ein Foto.<br>Bitte dort im Bild-Platzhalter „Foto vom Handy …“ wählen und den neuen QR-Code scannen.</p>';},8000);}});
+  function pick(){app.innerHTML=`<p class="q">Foto für den Klassenkumpel</p><label class="btn" style="text-align:center;box-sizing:border-box">📷 Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="fcam" hidden></label><label class="btn sec" style="text-align:center;box-sizing:border-box">Aus Fotos wählen<input type="file" accept="image/*" id="flib" hidden></label>`;
+    ['fcam','flib'].forEach(id=>document.getElementById(id).onchange=e=>{const f=e.target.files[0];if(f){file=f;preview();}});}
+  async function shrink(f,max=1600){const u=URL.createObjectURL(f);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});
+    const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82);}finally{URL.revokeObjectURL(u);}}
+  function preview(){const u=URL.createObjectURL(file);app.innerHTML=`<p class="q">Dieses Foto senden?</p><img src="${u}" style="width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:#f3f4f1"><button class="btn" id="fsend">Senden</button><button class="btn sec" id="fagain">Anderes Foto</button><div class="err" id="err"></div>`;
+    document.getElementById('fagain').onclick=pick;document.getElementById('fsend').onclick=send;}
+  async function send(){const b=document.getElementById('fsend'),er=document.getElementById('err');b.disabled=true;document.getElementById('fagain').disabled=true;b.textContent='Wird vorbereitet …';
+    let d;try{d=await shrink(file);}catch(e){er.textContent='Dieses Foto kann nicht gelesen werden – bitte ein anderes wählen.';b.disabled=false;document.getElementById('fagain').disabled=false;b.textContent='Senden';return;}
+    const id=Math.random().toString(36).slice(2,10),SZ=30000,n=Math.ceil(d.length/SZ);
+    for(let i=0;i<n;i++){b.textContent=`Wird gesendet … ${Math.round(i/n*100)} %`;let r=await fc.send({type:'broadcast',event:'chunk',payload:{id,i,n,d:d.slice(i*SZ,(i+1)*SZ)}});
+      if(r!=='ok')r=await fc.send({type:'broadcast',event:'chunk',payload:{id,i,n,d:d.slice(i*SZ,(i+1)*SZ)}});
+      if(r!=='ok'){er.textContent='Senden hat nicht geklappt – bitte noch einmal versuchen.';b.disabled=false;document.getElementById('fagain').disabled=false;b.textContent='Noch einmal senden';return;}}
+    b.textContent='Warte auf den Klassenkumpel …';
+    const ok=await new Promise(res=>{gotRes=res;setTimeout(()=>res(false),15000);});
+    if(ok)app.innerHTML=`<p class="q">Foto für den Klassenkumpel</p><div class="ok">${CHECK}</div><p class="msg">Das Foto ist angekommen!<br>Für ein weiteres Foto im Klassenkumpel erneut „Foto vom Handy …“ wählen.</p>`;
+    else{er.textContent='Keine Bestätigung vom Klassenkumpel erhalten. Ist das Fenster dort noch offen?';b.disabled=false;document.getElementById('fagain').disabled=false;b.textContent='Noch einmal senden';}}
+}
+if(FOTO)fotoMode(FOTO);else if(code)connect();else askCode('');
 })();
 </script>
 </body>
